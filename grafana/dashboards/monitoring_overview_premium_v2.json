@@ -1,0 +1,116 @@
+{
+  "title": "Ì≥ä Monitoring Overview ‚Äî Final App, Prometheus, Grafana",
+  "tags": ["monitoring", "portfolio", "prometheus"],
+  "style": "dark",
+  "timezone": "browser",
+  "editable": true,
+  "refresh": "5s",
+  "schemaVersion": 36,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Ìø¢ Service Uptime (sec)",
+      "targets": [{ "expr": "process_uptime_seconds", "legendFormat": "{{app}}" }],
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red" }, { "value": 10, "color": "green" }] },
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Ìºê Total HTTP Requests",
+      "targets": [{ "expr": "sum(http_requests_total) by (app)", "legendFormat": "{{app}}" }],
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "orange" }, { "value": 50, "color": "green" }] }
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Ì∑† Memory Usage (MB)",
+      "targets": [{ "expr": "process_resident_memory_bytes/1024/1024", "legendFormat": "{{app}}" }],
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "color": { "mode": "continuous-GrYlRd" }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Ì≥à CPU Usage per App (1m avg)",
+      "targets": [{ "expr": "rate(container_cpu_usage_seconds_total[1m])", "legendFormat": "{{app}}" }],
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 6 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": { "mode": "continuous-RdYlGr" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green" }, { "value": 70, "color": "red" }] }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Ì≤æ Memory Usage Trend",
+      "targets": [{ "expr": "process_resident_memory_bytes", "legendFormat": "{{app}}" }],
+      "gridPos": { "x": 0, "y": 10, "w": 12, "h": 6 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": { "mode": "continuous-GrYlRd" }
+        }
+      }
+    },
+	{
+        "type": "timeseries",
+        "title": "‚ö° HTTP Response Time (ms)",
+        "targets": [
+          { 
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=\"final-app\"}[5m])) * 1000", 
+            "legendFormat": "Final App - P95" 
+          },
+          { 
+            "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job=\"final-app\"}[5m])) * 1000", 
+            "legendFormat": "Final App - P50" 
+          },
+          { 
+            "expr": "rate(http_request_duration_seconds_sum{job=\"final-app\"}[5m]) / rate(http_request_duration_seconds_count{job=\"final-app\"}[5m]) * 1000", 
+            "legendFormat": "Final App - Average" 
+          }
+        ],
+        "gridPos": { "x": 0, "y": 16, "w": 12, "h": 6 },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "ms",
+            "color": { "mode": "palette-classic" },
+            "thresholds": { 
+              "mode": "absolute", 
+              "steps": [
+                { "color": "green" }, 
+                { "value": 100, "color": "yellow" },
+                { "value": 500, "color": "red" }
+              ] 
+            }
+          }
+        }
+    },
+    {
+      "type": "table",
+      "title": "Ì∑© Active Targets",
+      "targets": [{ "expr": "up", "legendFormat": "{{job}} - {{app}}" }],
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 6 },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}
+

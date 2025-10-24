@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Monitor Prometheus itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          app: "prometheus"
+
+  #  Monitor Grafana
+  - job_name: "grafana"
+    static_configs:
+      - targets: ["grafana:3000"]
+        labels:
+          app: "grafana"
+
+  # Monitor Final App (Node.js)
+  - job_name: "final-app"
+    static_configs:
+      - targets: ["final-app:3000"]
+        labels:
+          app: "NodeJs"
+
+  # Monitor Docker containers via cAdvisor
+  - job_name: "cadvisor"
+    scrape_interval: 5s
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels:
+          app: "cadvisor"
+
+  # Monitor host via Node Exporter
+  - job_name: "node-exporter"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          app: "node-exporter"
+          
+remote_write:
+  - url: https://prometheus-prod-52-prod-ap-southeast-2.grafana.net/api/prom/push
+    basic_auth:
+      username: 2726577
+      password: 
+

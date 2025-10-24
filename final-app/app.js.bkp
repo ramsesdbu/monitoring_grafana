@@ -1,0 +1,62 @@
+const express = require('express');
+const client = require('prom-client');
+const app = express();
+const port = 3000;
+
+// ========== METRICS SETUP ==========
+const collectDefaultMetrics = client.collectDefaultMetrics;
+collectDefaultMetrics({ prefix: 'final_app_' });
+
+// Custom metrics
+const httpRequestCount = new client.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests',
+});
+
+const uptimeGauge = new client.Gauge({
+  name: 'process_uptime_seconds',
+  help: 'Application uptime in seconds',
+});
+
+const appInfo = new client.Gauge({
+  name: 'app_info',
+  help: 'Application information',
+  labelNames: ['version', 'name'],
+});
+
+appInfo.set({ version: '1.0.0', name: 'final-app' }, 1);
+
+// ========== ROUTES ==========
+app.get('/', (req, res) => {
+  httpRequestCount.inc();
+  res.json({
+    message: 'Hello from Final App!',
+    success: true,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'OK',
+    service: 'final-app',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get('/metrics', async (req, res) => {
+  try {
+    uptimeGauge.set(process.uptime());
+    res.set('Content-Type', client.register.contentType);
+    res.end(await client.register.metrics());
+  } catch (err) {
+    res.status(500).end(err);
+  }
+});
+
+// ========== START SERVER ==========
+app.listen(port, '0.0.0.0', () => {
+  console.log(`‚úÖ Server successfully started on port ${port}`);
+  console.log(`Ì¥ç Health check: http://localhost:${port}/health`);
+  console.log(`Ì≥ä Metrics: http://localhost:${port}/metrics`);
+});
